@@ -4,6 +4,34 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-09-04
+
+### Added
+
+- A content picker: text or link, a Wi-Fi network, or a contact card. Both
+  formats are assembled from fields and escaped, because `\`, `;`, `,`, `:` and
+  `"` in a network name or password, and `\`, `;` and `,` in a contact field,
+  end the value early otherwise. An open network omits the `P` field rather than
+  sending an empty one, an empty contact field stays out of the card, and the
+  card carries `N` as well as `FN`.
+- The text box is remembered between visits, under `qr.in:text`. The Wi-Fi
+  password and the contact fields are deliberately not stored.
+
+### Changed
+
+- The content picker doubles as the text area's label, so the "Text or link"
+  caption is gone: the chosen segment already says it.
+- Below 50rem of viewport height the card padding and the gaps drop to the
+  bottom rung of the φ ladder and the text area gives up two lines, which keeps
+  the text and Wi-Fi panels scroll-free at 1366x768, 1280x800 and 1024x768 with
+  a control group more on the page than before.
+
+### Fixed
+
+- Fields in a grid row could overlap the column beside them: an `<input>` is
+  about twenty characters wide by default and a grid item's automatic minimum
+  size is its content, so the item was wider than its track.
+
 ## [1.0.1] - 2026-09-04
 
 ### Fixed
@@ -58,5 +86,6 @@ First public release.
 - The error message reserved one line and wraps to two below about 700px, so
   showing it pushed the preview down.
 
+[1.1.0]: https://github.com/kevinpradith/qr.in/releases/tag/v1.1.0
 [1.0.1]: https://github.com/kevinpradith/qr.in/releases/tag/v1.0.1
 [1.0.0]: https://github.com/kevinpradith/qr.in/releases/tag/v1.0.0

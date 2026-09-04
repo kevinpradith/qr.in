@@ -8,7 +8,12 @@ const els = {
   fg: $('fg'), bg: $('bg'), quiet: $('quiet'),
   canvas: $('canvas'), meta: $('meta'), error: $('error'), len: $('len'),
   png: $('png'), svg: $('svg'), copy: $('copy'),
+  ssid: $('ssid'), wifiPass: $('wifiPass'),
+  cardName: $('cardName'), cardOrg: $('cardOrg'), cardPhone: $('cardPhone'),
+  cardEmail: $('cardEmail'), cardUrl: $('cardUrl'),
 }
+
+const panels = { text: $('panel-text'), wifi: $('panel-wifi'), vcard: $('panel-vcard') }
 
 const radios = (name) => [...document.querySelectorAll(`input[name="${name}"]`)]
 const picked = (name, fallback) => (radios(name).find((i) => i.checked) || { value: fallback }).value
@@ -28,15 +33,37 @@ const store = (key, value) => {
   }
 }
 
+// The text area is the only field that is remembered. A Wi-Fi password or a
+// phone number sitting in storage outlives the reason it was typed, and the one
+// promise this page makes is that what you put in it stays where you put it.
+try {
+  const saved = localStorage.getItem('qr.in:text')
+  if (typeof saved === 'string') els.text.value = saved
+} catch {
+  // Same refusal as above; the page simply starts on its default text.
+}
+
 const STRINGS = {
   en: {
-    lede: 'A QR code from any text or link. Your browser draws it, and there is no server behind it.',
+    lede: 'A QR code from any text, link, Wi-Fi or contact. Your browser draws it, and there is no server behind it.',
     appearance: 'Appearance',
     auto: 'Auto',
     themeLight: 'Light',
     themeDark: 'Dark',
     language: 'Language',
-    textLabel: 'Text or link',
+    contentLabel: 'Content',
+    kindText: 'Text',
+    kindWifi: 'Wi-Fi',
+    kindVcard: 'Contact',
+    wifiSsid: 'Network name',
+    wifiPassword: 'Password',
+    wifiSecurity: 'Security',
+    wifiOpen: 'Open',
+    cardName: 'Full name',
+    cardOrg: 'Organisation',
+    cardPhone: 'Phone',
+    cardEmail: 'Email',
+    cardUrl: 'Website',
     ecLabel: 'Error correction',
     sizeLabel: 'Download size',
     colours: 'Colours',
@@ -56,13 +83,25 @@ const STRINGS = {
     tooLong: 'Too much text for one QR code. Use a lower correction level.',
   },
   id: {
-    lede: 'Kode QR dari teks atau tautan apa pun. Peramban Anda yang menggambarnya, dan tidak ada server di belakangnya.',
+    lede: 'Kode QR dari teks, tautan, Wi-Fi, atau kontak. Peramban Anda yang menggambarnya, tanpa server di belakangnya.',
     appearance: 'Tampilan',
     auto: 'Otomatis',
     themeLight: 'Terang',
     themeDark: 'Gelap',
     language: 'Bahasa',
-    textLabel: 'Teks atau tautan',
+    contentLabel: 'Konten',
+    kindText: 'Teks',
+    kindWifi: 'Wi-Fi',
+    kindVcard: 'Kontak',
+    wifiSsid: 'Nama jaringan',
+    wifiPassword: 'Kata sandi',
+    wifiSecurity: 'Keamanan',
+    wifiOpen: 'Terbuka',
+    cardName: 'Nama lengkap',
+    cardOrg: 'Organisasi',
+    cardPhone: 'Telepon',
+    cardEmail: 'Surel',
+    cardUrl: 'Situs web',
     ecLabel: 'Koreksi kesalahan',
     sizeLabel: 'Ukuran unduhan',
     colours: 'Warna',
@@ -94,6 +133,53 @@ function applyLanguage() {
   render()
 }
 
+// --- payload ---------------------------------------------------------------
+// Three kinds of content, one string out. Both formats end a value at an
+// unescaped separator, so a network called "Kevin's; wifi" or a job title with
+// a comma in it silently truncates unless it goes through these.
+
+const kind = () => picked('kind', 'text')
+
+// The Wi-Fi network config format escapes \ ; , : and " with a backslash.
+const wifiEscape = (s) => s.replace(/([\\;,:"])/g, '\\$1')
+// vCard 3.0 (RFC 2426) escapes \ ; and , and writes a line break as \n.
+const cardEscape = (s) => s.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n')
+
+function wifiPayload() {
+  const security = picked('sec', 'WPA')
+  const ssid = wifiEscape(els.ssid.value)
+  // An open network leaves the P field out altogether; an empty password is a
+  // different thing, and some phones refuse the code over it.
+  return security === 'nopass'
+    ? `WIFI:T:nopass;S:${ssid};;`
+    : `WIFI:T:${security};S:${ssid};P:${wifiEscape(els.wifiPass.value)};;`
+}
+
+function cardPayload() {
+  // N stays mandatory in 3.0 even though FN is the one that gets displayed, and
+  // an address book is within its rights to drop a card that has no N.
+  const name = cardEscape(els.cardName.value.trim())
+  const lines = ['BEGIN:VCARD', 'VERSION:3.0', `N:${name};;;;`, `FN:${name}`]
+  const optional = [['ORG', els.cardOrg], ['TEL', els.cardPhone], ['EMAIL', els.cardEmail],
+    ['URL', els.cardUrl]]
+  for (const [property, el] of optional) {
+    const value = el.value.trim()
+    // An empty property is not the same as an absent one: it imports as a blank
+    // field rather than no field.
+    if (value) lines.push(`${property}:${cardEscape(value)}`)
+  }
+  lines.push('END:VCARD')
+  return lines.join('\r\n')
+}
+
+// A declaration, not a const: test.js reads these back off the vm context, and
+// a top level const is not a property of it.
+function payload() {
+  if (kind() === 'wifi') return wifiPayload()
+  if (kind() === 'vcard') return cardPayload()
+  return els.text.value
+}
+
 // --- QR --------------------------------------------------------------------
 
 const RECOVERY = { L: '7%', M: '15%', Q: '25%', H: '30%' }
@@ -112,7 +198,7 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']
 // fits in none, and the library throws.
 function encode() {
   const qr = qrcode(0, ecValue())
-  qr.addData(els.text.value)
+  qr.addData(payload())
   qr.make()
   return qr
 }
@@ -171,12 +257,13 @@ function toSvg(qr) {
 let current = null
 
 function render() {
+  for (const [name, el] of Object.entries(panels)) el.hidden = name !== kind()
   els.sizeOut.textContent = `${els.size.value} px`
   els.ecOut.textContent = t('recovers', RECOVERY[ecValue()])
   // The filled part of the slider track is drawn by CSS from this percentage.
   const { min, max, value } = els.size
   els.size.style.setProperty('--fill', `${((value - min) / (max - min)) * 100}%`)
-  els.len.textContent = t('characters', [...els.text.value].length)
+  els.len.textContent = t('characters', [...payload()].length)
 
   try {
     current = encode()
@@ -216,9 +303,13 @@ els.copy.onclick = async () => {
   setTimeout(() => (els.copy.textContent = t('copy')), 1500)
 }
 
-for (const el of [els.text, els.size, els.fg, els.bg, els.quiet, ...radios('ec')]) {
-  el.addEventListener('input', render)
-}
+const inputs = [els.text, els.size, els.fg, els.bg, els.quiet, els.ssid, els.wifiPass,
+  els.cardName, els.cardOrg, els.cardPhone, els.cardEmail, els.cardUrl,
+  ...radios('ec'), ...radios('kind'), ...radios('sec')]
+
+for (const el of inputs) el.addEventListener('input', render)
+
+els.text.addEventListener('input', () => store('text', els.text.value))
 
 for (const input of radios('theme')) {
   input.checked = input.value === (document.documentElement.dataset.theme || 'auto')

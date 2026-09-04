@@ -4,17 +4,20 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](THIRD-PARTY.md)
 
-A QR code from any text or link, generated in the browser. No upload, no request,
-no build step: open `index.html` and it works, including from a `file://` path.
+A QR code from any text, link, Wi-Fi network or contact, generated in the
+browser. No upload, no request, no build step: open `index.html` and it works,
+including from a `file://` path.
 
 **[qr-in.kevinpradith.my.id](https://qr-in.kevinpradith.my.id/)**
 
 ![The page in light mode: text on the left, the QR code on the right](docs/screenshot-light.png)
 
+- Text, a Wi-Fi network, or a contact card, picked with one control
 - Error correction L / M / Q / H
 - Pixel size, quiet zone, and both colours
 - Download PNG or SVG, or copy the image to the clipboard
 - Auto / Light / Dark, and English / Bahasa Indonesia, both remembered
+- The text you typed comes back next visit; the Wi-Fi and contact fields do not
 - The preview stays put while you type
 - One breakpoint at 44rem: wider than that the controls and the preview sit side
   by side in a 1.618 : 1 split, narrower they stack. Gutters and the headline are
@@ -48,8 +51,28 @@ node test.js
 
 One file, no framework, no dependencies. It loads `app.js` against a stub DOM and
 checks the module grid, the pixel scaling, the SVG output, the UTF-8 encoding,
-the wording in both languages, the reserved heights, and every colour pair
-against WCAG. It prints `ok`, or it throws. CI runs the same command.
+the Wi-Fi and vCard payloads and their escaping, the wording in both languages,
+the reserved heights, and every colour pair against WCAG. It prints `ok`, or it throws. CI runs the same command.
+
+## Content
+
+Three kinds of content, assembled from fields rather than typed as a template,
+because both formats end a value at an unescaped separator and getting that
+wrong is silent:
+
+- **Text or link.** Whatever is in the box.
+- **Wi-Fi**, as `WIFI:T:WPA;S:<name>;P:<password>;;`. `\`, `;`, `,`, `:` and `"`
+  inside the network name or the password are escaped, so a network called
+  `Kevin's; wifi` still joins. An open network leaves the `P` field out
+  altogether rather than sending an empty one.
+- **Contact**, as a vCard 3.0 card. `\`, `;` and `,` are escaped and a line
+  break becomes `\n`; a field left empty stays out of the card entirely, since
+  an empty property imports as a blank field rather than as no field. `N` is
+  written as well as `FN`, because an address book is within its rights to drop
+  a card without it.
+
+Only the text box is remembered between visits. A Wi-Fi password or a phone
+number sitting in `localStorage` outlives the reason it was typed.
 
 ## Encoding
 
@@ -79,6 +102,14 @@ padding was `6vw` and `8vw`, so a wide monitor was handed 288px of margin for
 639px of content and pushed the footer off the bottom of a laptop. On a 1920x1080
 screen the whole page now fits without a scrollbar, and down to a 672px viewport
 the preview square and the gaps give way before the page starts scrolling.
+
+The content picker is one control group more than that budget was tuned for, so
+below 50rem of viewport height the card padding and the gaps drop to the bottom
+rung of the ladder and the text area gives up two lines it can be dragged back.
+Measured with `document.documentElement.scrollHeight - window.innerHeight` at
+1920x1080, 1600x900, 1440x900, 1366x768, 1280x800 and 1024x768: zero for the
+text and Wi-Fi panels at all six. The contact panel is five fields and does
+scroll on a short screen, which is what the sticky preview column is for.
 
 ### Type
 
@@ -196,8 +227,10 @@ and an injected inline script are all refused.
 
 Nothing leaves the page. There is no upload, no request at runtime, no analytics
 and no telemetry, which is why the library is vendored rather than pulled from a
-CDN. `localStorage` holds two keys, `qr.in:theme` and `qr.in:lang`, and nothing
-else is stored anywhere.
+CDN. `localStorage` holds three keys, `qr.in:theme`, `qr.in:lang` and
+`qr.in:text`, and nothing else is stored anywhere. The Wi-Fi password and the
+contact fields are deliberately not among them: they live only as long as the
+tab does.
 
 ## Contributing
 

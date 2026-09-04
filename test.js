@@ -10,12 +10,15 @@ const stub = (props) => {
   const el = {
     ...props,
     addEventListener(type, fn) {
-      listeners.set(`${el.id || el.value}:${type}`, fn)
+      const key = `${el.id || el.value}:${type}`
+      listeners.set(key, [...(listeners.get(key) || []), fn])
     },
   }
   return el
 }
-const fire = (el, type = 'input') => listeners.get(`${el.id || el.value}:${type}`)()
+const fire = (el, type = 'input') => {
+  for (const fn of listeners.get(`${el.id || el.value}:${type}`)) fn()
+}
 
 const rects = []
 const ctx = { fillStyle: '', fillRect: (x, y, w, h) => rects.push([x, y, w, h]) }
@@ -35,15 +38,29 @@ const els = {
   png: stub({}),
   svg: stub({}),
   copy: stub({}),
+  ssid: stub({ id: 'ssid', value: '' }),
+  wifiPass: stub({ id: 'wifiPass', value: '' }),
+  cardName: stub({ id: 'cardName', value: '' }),
+  cardOrg: stub({ id: 'cardOrg', value: '' }),
+  cardPhone: stub({ id: 'cardPhone', value: '' }),
+  cardEmail: stub({ id: 'cardEmail', value: '' }),
+  cardUrl: stub({ id: 'cardUrl', value: '' }),
+  'panel-text': stub({}),
+  'panel-wifi': stub({}),
+  'panel-vcard': stub({}),
 }
 
 const radio = (name, value, checked) => stub({ id: `${name}-${value}`, name, value, checked })
 const groups = {
   ec: ['L', 'M', 'Q', 'H'].map((v) => radio('ec', v, v === 'M')),
+  kind: ['text', 'wifi', 'vcard'].map((v) => radio('kind', v, v === 'text')),
+  sec: ['WPA', 'WEP', 'nopass'].map((v) => radio('sec', v, v === 'WPA')),
   theme: ['auto', 'light', 'dark'].map((v) => radio('theme', v, v === 'auto')),
   lang: ['en', 'id'].map((v) => radio('lang', v, v === 'en')),
 }
-const translated = ['lede', 'appearance', 'auto', 'themeLight', 'themeDark', 'language', 'textLabel',
+const translated = ['lede', 'appearance', 'auto', 'themeLight', 'themeDark', 'language',
+  'contentLabel', 'kindText', 'kindWifi', 'kindVcard', 'wifiSsid', 'wifiPassword',
+  'wifiSecurity', 'wifiOpen', 'cardName', 'cardOrg', 'cardPhone', 'cardEmail', 'cardUrl',
   'ecLabel', 'sizeLabel', 'colours', 'colourDark', 'colourLight', 'quietLabel', 'quietHint',
   'downloadPng', 'copy', 'footer'].map((key) => stub({ dataset: { i18n: key } }))
 
@@ -104,6 +121,52 @@ context.render()
 assert.ok(rects.slice(1).every(([x, y]) => Number.isInteger(x) && Number.isInteger(y)),
   'a fractional quiet zone must not push modules onto half pixels')
 els.quiet.value = '4'
+context.render()
+
+// --- payload ---------------------------------------------------------------
+// Both formats end a value at an unescaped separator, which is the whole reason
+// these are fields and not a template pasted into the text area.
+
+const pick = (group, value) => groups[group].forEach((r) => (r.checked = r.value === value))
+
+pick('kind', 'wifi')
+els.ssid.value = 'My;Net'
+els.wifiPass.value = 'p\\a"ss'
+context.render()
+assert.strictEqual(context.payload(), String.raw`WIFI:T:WPA;S:My\;Net;P:p\\a\"ss;;`,
+  'a separator inside the network name or password has to be escaped')
+assert.strictEqual(els['panel-text'].hidden, true)
+assert.strictEqual(els['panel-wifi'].hidden, false)
+
+// An open network leaves the P field out; an empty password is a different code.
+pick('sec', 'nopass')
+assert.strictEqual(context.payload(), String.raw`WIFI:T:nopass;S:My\;Net;;`)
+
+pick('kind', 'vcard')
+els.cardName.value = 'Praditiansyah, Kevin'
+els.cardPhone.value = '+62811'
+context.render()
+assert.strictEqual(
+  context.payload(),
+  ['BEGIN:VCARD', 'VERSION:3.0', 'N:Praditiansyah\\, Kevin;;;;', 'FN:Praditiansyah\\, Kevin',
+    'TEL:+62811', 'END:VCARD'].join('\r\n'),
+  'the empty contact fields stay out of the card, and a comma is escaped')
+assert.strictEqual(els['panel-vcard'].hidden, false)
+assert.strictEqual(els['panel-wifi'].hidden, true)
+
+pick('kind', 'text')
+context.render()
+
+// The text area is remembered, and it is the only field that is: a Wi-Fi
+// password left in storage outlives the reason it was typed.
+els.text.value = 'remember me'
+fire(els.text)
+assert.strictEqual(storage.get('qr.in:text'), 'remember me')
+els.ssid.value = 'kept out of storage'
+fire(els.ssid)
+assert.deepStrictEqual([...storage.keys()], ['qr.in:text'],
+  'only the text area is persisted')
+els.text.value = 'https://example.com'
 context.render()
 
 // --- preferences -----------------------------------------------------------

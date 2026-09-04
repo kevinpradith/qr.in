@@ -6,7 +6,7 @@
     <title>qr.in</title>
     <meta
       name="description"
-      content="Make a QR code from any text or link. Your browser draws it, and there is no server behind it."
+      content="Make a QR code from any text, link, Wi-Fi or contact. Your browser draws it, and there is no server behind it."
     />
     <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)" />
@@ -113,6 +113,10 @@
       :root[data-theme="dark"] { color-scheme: dark; }
 
       * { box-sizing: border-box; }
+      /* .field and .row set display, and an author rule beats the user agent
+         one no matter which way the specificity falls, so hidden panels need
+         saying twice. */
+      [hidden] { display: none !important; }
       html { -webkit-text-size-adjust: 100%; }
 
       body {
@@ -195,7 +199,7 @@
       /* The gaps between the groups close up before anything else does: on a
          short screen a smaller gap is cheaper than a scrollbar. */
       .controls { display: grid; gap: clamp(var(--phi-3), 2.4vh, var(--phi-5)); padding: var(--phi-5); }
-      .field { display: grid; gap: var(--phi-2); }
+      .field { display: grid; gap: var(--phi-2); min-width: 0; }
 
       label, .label {
         font-size: var(--text-caption);
@@ -208,7 +212,11 @@
       .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--phi-4); }
       output { font-size: var(--text-caption); color: var(--muted); font-variant-numeric: tabular-nums; }
 
-      textarea, input[type="number"] {
+      /* .txt is on every input you type into: the number field and the Wi-Fi
+         and contact fields. Radios, the range and the colour pickers are drawn
+         by their own rules below. */
+      textarea, .txt {
+        width: 100%;
         font: inherit;
         font-size: var(--text-ui);
         color: inherit;
@@ -221,7 +229,6 @@
       }
 
       textarea {
-        width: 100%;
         min-height: min(var(--phi-8), 13vh);
         resize: vertical;
         font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
@@ -229,22 +236,29 @@
         line-height: 1.55;
       }
 
-      input[type="number"] { min-height: var(--phi-6); }
-      textarea:hover, input[type="number"]:hover { border-color: var(--ink); }
+      .txt { min-height: var(--phi-6); }
+      textarea:hover, .txt:hover { border-color: var(--ink); }
 
-      textarea:focus, input[type="number"]:focus {
+      textarea:focus, .txt:focus {
         outline: none;
         border-color: var(--accent-text);
         box-shadow: 0 0 0 3px var(--accent-ring);
       }
 
       :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-      textarea:focus-visible, input[type="number"]:focus-visible { outline: none; }
+      textarea:focus-visible, .txt:focus-visible { outline: none; }
 
       .row {
         display: grid;
         gap: var(--phi-4);
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+      }
+
+      /* The panels hold three and five fields against the .row default of two
+         across, and each extra line they wrap to is a line the page scrolls by.
+         A narrower minimum fits them in three columns instead. */
+      #panel-wifi, #panel-vcard {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
       }
 
       /*
@@ -462,6 +476,20 @@
         .prefs { justify-content: start; }
       }
 
+      /*
+        The content picker is one control group more than the vertical space was
+        tuned for, and a 768px laptop is the size that runs out first. Below
+        that the spacing closes up instead of the page scrolling: the gaps drop
+        to the bottom rung of the ladder and the text area gives up two lines it
+        can be dragged back. Taller screens keep the roomier spacing.
+      */
+      @media (max-height: 50rem) {
+        header { margin-bottom: var(--phi-4); }
+        .controls { gap: var(--phi-3); padding: var(--phi-4); }
+        .preview { padding: var(--phi-4); }
+        textarea { min-height: min(var(--phi-8), 10vh); }
+      }
+
       /* A phone held sideways has no vertical room to spare, so the strapline
          goes: it is the one thing here that is only there to be read. */
       @media (max-height: 30rem) and (orientation: landscape) {
@@ -520,10 +548,73 @@
         <section class="card controls">
           <div class="field">
             <span class="label-row">
-              <label for="text" data-i18n="textLabel"></label>
+              <span class="label" id="kindLabel" data-i18n="contentLabel"></span>
               <output id="len" for="text"></output>
             </span>
-            <textarea id="text" spellcheck="false" autocapitalize="off">https://example.com</textarea>
+            <div class="segmented" id="kindSeg" role="radiogroup" aria-labelledby="kindLabel">
+              <input type="radio" name="kind" id="kind-text" value="text" checked />
+              <label for="kind-text" data-i18n="kindText"></label>
+              <input type="radio" name="kind" id="kind-wifi" value="wifi" />
+              <label for="kind-wifi" data-i18n="kindWifi"></label>
+              <input type="radio" name="kind" id="kind-vcard" value="vcard" />
+              <label for="kind-vcard" data-i18n="kindVcard"></label>
+            </div>
+          </div>
+
+          <!--
+            One panel per kind, and only the chosen one is in the layout. These
+            are fields rather than a template pasted into the text area because
+            of the escaping: a semicolon in a network name, or a comma in a job
+            title, ends the value it sits in and the code stops meaning what it
+            says. app.js assembles the payload.
+          -->
+          <div class="field" id="panel-text">
+            <textarea id="text" aria-labelledby="kindLabel" spellcheck="false" autocapitalize="off">https://example.com</textarea>
+          </div>
+
+          <div class="row" id="panel-wifi" hidden>
+            <div class="field">
+              <label for="ssid" data-i18n="wifiSsid"></label>
+              <input id="ssid" class="txt" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="wifiPass" data-i18n="wifiPassword"></label>
+              <input id="wifiPass" class="txt" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" />
+            </div>
+            <div class="field">
+              <span class="label" id="secLabel" data-i18n="wifiSecurity"></span>
+              <div class="segmented" role="radiogroup" aria-labelledby="secLabel">
+                <input type="radio" name="sec" id="sec-WPA" value="WPA" checked />
+                <label for="sec-WPA">WPA</label>
+                <input type="radio" name="sec" id="sec-WEP" value="WEP" />
+                <label for="sec-WEP">WEP</label>
+                <input type="radio" name="sec" id="sec-nopass" value="nopass" />
+                <label for="sec-nopass" data-i18n="wifiOpen"></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="row" id="panel-vcard" hidden>
+            <div class="field">
+              <label for="cardName" data-i18n="cardName"></label>
+              <input id="cardName" class="txt" type="text" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cardOrg" data-i18n="cardOrg"></label>
+              <input id="cardOrg" class="txt" type="text" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cardPhone" data-i18n="cardPhone"></label>
+              <input id="cardPhone" class="txt" type="tel" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cardEmail" data-i18n="cardEmail"></label>
+              <input id="cardEmail" class="txt" type="email" spellcheck="false" autocapitalize="off" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cardUrl" data-i18n="cardUrl"></label>
+              <input id="cardUrl" class="txt" type="url" spellcheck="false" autocapitalize="off" autocomplete="off" />
+            </div>
           </div>
 
           <div class="row">
@@ -570,7 +661,7 @@
 
             <div class="field">
               <label for="quiet" data-i18n="quietLabel"></label>
-              <input id="quiet" type="number" min="0" max="16" value="4" />
+              <input id="quiet" class="txt" type="number" min="0" max="16" value="4" />
               <span class="hint" data-i18n="quietHint"></span>
             </div>
           </div>
