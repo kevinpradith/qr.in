@@ -190,7 +190,8 @@ blue used only for focus and the primary action.
 | `index.html` | The page: markup, the whole stylesheet, and the blocking script that applies the saved preferences before the first paint. |
 | `app.js` | Encoding, canvas drawing, SVG output, downloads, and the English and Indonesian strings. |
 | `qrcode.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, MIT, vendored so the page works offline. Not edited. |
-| `test.js` | The whole check. `node test.js`. |
+| `test.js` | Drawing, wording, preferences, contrast and the response headers. `node test.js`. |
+| `test/` | Reads codes back with a second decoder. The only part with packages to install, and the page needs none of them. |
 
 ## Hosting
 

@@ -1,0 +1,13 @@
+{
+  "name": "qr.in-test",
+  "description": "Reads the codes back. The page itself needs none of this.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test round-trip.test.js"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0",
+    "jsqr": "^1.4.0"
+  }
+}

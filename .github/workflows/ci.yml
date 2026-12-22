@@ -22,3 +22,6 @@ jobs:
           node-version: 24
       # No dependencies to install: the check loads app.js against a stub DOM.
       - run: node test.js
+      # These read the codes back, with a decoder that comes from npm.
+      - run: npm ci --ignore-scripts --prefix test
+      - run: npm test --prefix test

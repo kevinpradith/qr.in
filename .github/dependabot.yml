@@ -1,8 +1,9 @@
 version: 2
 
-# The two actions CI uses are the only things here that come from elsewhere and
-# change. Nothing younger than a week is offered: most malicious releases are
-# found and taken down within days. A security update does not wait.
+# The page loads nothing from elsewhere. What CI uses does come from elsewhere: two
+# actions, and the packages in test/. Nothing younger than a week is offered,
+# because most malicious releases are found and taken down within days. A security
+# update does not wait.
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -12,3 +13,15 @@ updates:
       default-days: 7
     commit-message:
       prefix: ci
+
+  - package-ecosystem: npm
+    directory: /test
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: test
+    groups:
+      test-tools:
+        patterns: ['*']
