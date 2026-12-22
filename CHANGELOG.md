@@ -17,6 +17,11 @@ All notable changes to this project are documented here. The format follows
   around them by colour alone, with 1.06:1 between the two where WCAG 1.4.1 asks
   for 3:1 or another cue.
 
+### Security
+
+- The site holds the page and its licences and nothing else. The tests, the
+  documentation and the workflow files were published next to it.
+
 ## [1.1.0] - 2026-09-04
 
 ### Added
