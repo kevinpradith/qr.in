@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The footer says who made the page, in both languages, and links to the
+  author's own site.
+
 ### Fixed
 
 - The links in the footer are underlined. They were told apart from the text
