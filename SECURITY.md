@@ -18,7 +18,11 @@ reporting:
 
 Open a [private security advisory](https://github.com/kevinpradith/qr.in/security/advisories/new),
 or email kevinpradithh@gmail.com. Please do not open a public issue for a
-vulnerability. Expect an acknowledgement within a few days.
+vulnerability.
+
+Expect an acknowledgement within seven days. If you have had no reply after that,
+the report may not have reached anyone, so open a public issue saying only that
+you are waiting on a security response. Do not put the details in it.
 
 ## Supported versions
 
