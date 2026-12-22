@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The links in the footer are underlined. They were told apart from the text
+  around them by colour alone, with 1.06:1 between the two where WCAG 1.4.1 asks
+  for 3:1 or another cue.
+
 ## [1.1.0] - 2026-09-04
 
 ### Added
