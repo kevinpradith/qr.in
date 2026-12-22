@@ -1,0 +1,9 @@
+# Only the page goes out, with the licences of what it is made of. The rest is in
+# the repository.
+/*
+!/index.html
+!/app.js
+!/qrcode.js
+!/LICENSE
+!/THIRD-PARTY.md
+!/vercel.json
