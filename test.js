@@ -20,6 +20,13 @@ assert.strictEqual(els.canvas.width, total * scale)
 const modules = rects.slice(1) // rects[0] is the background fill
 assert.ok(modules.length > 100 && modules.every(([, , w, h]) => w === scale && h === scale))
 
+// The code itself starts and ends with a dark module on every side, so what is
+// left over is the quiet zone, and it has to be as wide everywhere.
+const [lefts, tops] = [0, 1].map((axis) => modules.map((m) => m[axis]))
+const far = (starts) => els.canvas.width - Math.max(...starts) - scale
+assert.deepStrictEqual([Math.min(...lefts), Math.min(...tops), far(lefts), far(tops)],
+  Array(4).fill(4 * scale))
+
 // Every dark module reaches the SVG, and the viewBox is in module units.
 const svg = context.toSvg(context.encode())
 assert.match(svg, new RegExp(`viewBox="0 0 ${total} ${total}"`))
