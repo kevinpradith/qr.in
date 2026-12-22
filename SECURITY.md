@@ -20,6 +20,10 @@ Open a [private security advisory](https://github.com/kevinpradith/qr.in/securit
 or email kevinpradithh@gmail.com. Please do not open a public issue for a
 vulnerability.
 
+The advisory is a private thread between you and the maintainer. It stays
+private until a fix is live and can be published after that, so disclosure never
+comes before the repair.
+
 Expect an acknowledgement within seven days. If you have had no reply after that,
 the report may not have reached anyone, so open a public issue saying only that
 you are waiting on a security response. Do not put the details in it.
