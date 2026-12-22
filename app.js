@@ -302,7 +302,7 @@ els.copy.onclick = async () => {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
     els.copy.textContent = t('copied')
   } catch {
-    // Firefox has no image clipboard write, and file:// has no clipboard at all.
+    // Firefox writes images since version 127, and any browser may refuse.
     els.copy.textContent = t('copyFailed')
   }
   setTimeout(() => (els.copy.textContent = t('copy')), 1500)
