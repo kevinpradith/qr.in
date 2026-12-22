@@ -62,7 +62,7 @@ const translated = ['lede', 'appearance', 'auto', 'themeLight', 'themeDark', 'la
   'contentLabel', 'kindText', 'kindWifi', 'kindVcard', 'wifiSsid', 'wifiPassword',
   'wifiSecurity', 'wifiOpen', 'cardName', 'cardOrg', 'cardPhone', 'cardEmail', 'cardUrl',
   'ecLabel', 'sizeLabel', 'colours', 'colourDark', 'colourLight', 'quietLabel', 'quietHint',
-  'downloadPng', 'copy', 'footer'].map((key) => stub({ dataset: { i18n: key } }))
+  'downloadPng', 'copy', 'footer', 'madeBy'].map((key) => stub({ dataset: { i18n: key } }))
 
 const storage = new Map()
 const html = { lang: 'en', dataset: {} }

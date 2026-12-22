@@ -77,6 +77,7 @@ const STRINGS = {
     copyFailed: 'Not supported',
     footer:
       'Nothing leaves this page: no upload, no request, no analytics. It works offline, and from a file:// path. QR encoding by',
+    madeBy: 'Made by',
     characters: (n) => `${n} character${n === 1 ? '' : 's'}`,
     recovers: (pct) => `recovers ${pct}`,
     meta: (n, px, level) => `${n}x${n} modules, ${px}px, level ${level}`,
@@ -115,6 +116,7 @@ const STRINGS = {
     copyFailed: 'Tidak didukung',
     footer:
       'Tidak ada yang meninggalkan halaman ini: tanpa unggahan, tanpa permintaan, tanpa analitik. Berjalan luring, dan dari jalur file://. Pengodean QR oleh',
+    madeBy: 'Dibuat oleh',
     characters: (n) => `${n} karakter`,
     recovers: (pct) => `memulihkan ${pct}`,
     meta: (n, px, level) => `${n}x${n} modul, ${px}px, tingkat ${level}`,
