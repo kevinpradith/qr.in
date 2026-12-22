@@ -13,6 +13,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The controls and the preview stay where they are when the language changes. At
+  many widths below 1000px an Indonesian text took a line more, and everything
+  under it went down by 21 or 26px.
+- The segments for the appearance and the language are 26px high. They were 21,
+  under the 24 that WCAG 2.5.8 sets for a target with nothing around it.
+- The choices for the security of a Wi-Fi network stay in their column. In
+  Indonesian they stood 20px out of it.
 - The links in the footer are underlined. They were told apart from the text
   around them by colour alone, with 1.06:1 between the two where WCAG 1.4.1 asks
   for 3:1 or another cue.

@@ -175,7 +175,9 @@
       */
       .prefs { display: flex; flex-wrap: wrap; gap: var(--phi-4); justify-content: end; }
       .prefs .field { gap: var(--phi-1); }
-      .prefs .segmented { min-height: var(--phi-5); }
+      /* 2rem: what is left for a segment inside the border and the padding is
+         26px, and WCAG 2.5.8 asks for a target of 24. */
+      .prefs .segmented { min-height: calc(var(--phi-5) + var(--phi-2)); }
       .prefs .segmented label { font-size: var(--text-caption); padding: 0 var(--phi-2); }
       #themeSeg { grid-auto-columns: var(--phi-7); }
       #langSeg { grid-auto-columns: var(--phi-6); }
@@ -209,6 +211,17 @@
       }
 
       .hint { font-size: var(--text-caption); color: var(--muted); }
+
+      /* A sentence can need one line more in the other language, and everything
+         below it would move with the switch. So that language is there as well,
+         unseen and on the same spot, and the box is as high as the longer one. */
+      .lede, .hint { display: flex; }
+      .lede::after, .hint::after {
+        content: attr(data-other);
+        flex: 0 0 100%;
+        margin-left: -100%;
+        visibility: hidden;
+      }
       .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--phi-4); }
       output { font-size: var(--text-caption); color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -248,10 +261,13 @@
       :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
       textarea:focus-visible, .txt:focus-visible { outline: none; }
 
+      /* 14rem is the longest label with the longest value beside it, "Koreksi
+         kesalahan" and "memulihkan 15%". In a narrower column they take a second
+         line, and only in Indonesian. */
       .row {
         display: grid;
         gap: var(--phi-4);
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
       }
 
       /* The panels hold three and five fields against the .row default of two
@@ -297,6 +313,9 @@
       }
 
       .segmented label:last-of-type { box-shadow: none; }
+      /* "Terbuka" is wider than "Open", and with the usual padding the three stood
+         20px out of their column. */
+      #panel-wifi .segmented label { padding-inline: var(--phi-2); }
 
       .segmented input:checked + label {
         background: var(--surface);
