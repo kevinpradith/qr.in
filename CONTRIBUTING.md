@@ -43,6 +43,9 @@ reads them back with a decoder that shares no code with the page. A change to th
 encoding or to the escaping needs it. A failure prints the smallest content that
 breaks. CI runs both on every push and pull request.
 
+`main` only takes pull requests, the maintainer's included, and both have to pass
+on top of the current `main`. What is merged there goes live.
+
 If a change touches layout, re-measure rather than assume: the README explains
 how the no-layout-shift claim is checked with a headless browser.
 
