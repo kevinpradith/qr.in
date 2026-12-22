@@ -1,6 +1,9 @@
 # Headless measurement, probe and screenshot scratch files
 _*
 
+# What test/ installs
+node_modules/
+
 # OS and editor noise
 .DS_Store
 Thumbs.db

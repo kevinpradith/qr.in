@@ -15,7 +15,8 @@ change that introduces one needs a reason in the pull request.
 These are the decisions the project is built on, not preferences:
 
 - **No build step, no framework, no package manager.** The page is opened from
-  disk. If a change needs compiling, it does not belong here.
+  disk. If a change needs compiling, it does not belong here. The one
+  `package.json` is in `test/`, for a decoder the page never sees.
 - **No network at runtime.** No CDN, no font fetch, no analytics, no telemetry.
   The one dependency is vendored for exactly this reason.
 - **`qrcode.js` is not edited.** It is a verbatim copy of the upstream build. To
@@ -30,8 +31,17 @@ node test.js
 ```
 
 It has to print `ok`. Non-trivial logic gets an assertion in the same file; there
-is no framework to add one to, and there does not need to be. CI runs the same
-command on every push and pull request.
+is no framework to add one to, and there does not need to be.
+
+```sh
+npm ci --prefix test
+npm test --prefix test
+```
+
+This draws codes for text, networks and contacts that fast-check makes up, and
+reads them back with a decoder that shares no code with the page. A change to the
+encoding or to the escaping needs it. A failure prints the smallest content that
+breaks. CI runs both on every push and pull request.
 
 If a change touches layout, re-measure rather than assume: the README explains
 how the no-layout-shift claim is checked with a headless browser.
