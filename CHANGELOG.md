@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The readme is a third of its length. The reasons behind the design moved to
+  `docs/design.md`, and what no longer held is gone.
+
 ### Added
 
 - The footer says who made the page, in both languages, and links to the
@@ -30,6 +35,8 @@ All notable changes to this project are documented here. The format follows
   documentation and the workflow files were published next to it.
 
 ## [1.1.0] - 2026-09-04
+
+This version went live without a tag, so its link compares two commits.
 
 ### Added
 
@@ -111,6 +118,7 @@ First public release.
 - The error message reserved one line and wraps to two below about 700px, so
   showing it pushed the preview down.
 
-[1.1.0]: https://github.com/kevinpradith/qr.in/releases/tag/v1.1.0
+[Unreleased]: https://github.com/kevinpradith/qr.in/compare/9cd5870f7f3e38465522ff0077a5a1d4204d5da7...main
+[1.1.0]: https://github.com/kevinpradith/qr.in/compare/v1.0.1...9cd5870f7f3e38465522ff0077a5a1d4204d5da7
 [1.0.1]: https://github.com/kevinpradith/qr.in/releases/tag/v1.0.1
 [1.0.0]: https://github.com/kevinpradith/qr.in/releases/tag/v1.0.0
