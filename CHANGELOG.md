@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The readme is a third of its length. The reasons behind the design moved to
+  `docs/design.md`, and what no longer held is gone.
+
 ### Added
 
 - The footer says who made the page, in both languages, and links to the
@@ -13,6 +18,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The controls and the preview stay where they are when the language changes. At
+  many widths below 1000px an Indonesian text took a line more, and everything
+  under it went down by 21 or 26px.
+- The segments for the appearance and the language are 26px high. They were 21,
+  under the 24 that WCAG 2.5.8 sets for a target with nothing around it.
+- The choices for the security of a Wi-Fi network stay in their column. In
+  Indonesian they stood 20px out of it.
 - The links in the footer are underlined. They were told apart from the text
   around them by colour alone, with 1.06:1 between the two where WCAG 1.4.1 asks
   for 3:1 or another cue.
@@ -23,6 +35,8 @@ All notable changes to this project are documented here. The format follows
   documentation and the workflow files were published next to it.
 
 ## [1.1.0] - 2026-09-04
+
+This version went live without a tag, so its link compares two commits.
 
 ### Added
 
@@ -104,6 +118,7 @@ First public release.
 - The error message reserved one line and wraps to two below about 700px, so
   showing it pushed the preview down.
 
-[1.1.0]: https://github.com/kevinpradith/qr.in/releases/tag/v1.1.0
+[Unreleased]: https://github.com/kevinpradith/qr.in/compare/9cd5870f7f3e38465522ff0077a5a1d4204d5da7...main
+[1.1.0]: https://github.com/kevinpradith/qr.in/compare/v1.0.1...9cd5870f7f3e38465522ff0077a5a1d4204d5da7
 [1.0.1]: https://github.com/kevinpradith/qr.in/releases/tag/v1.0.1
 [1.0.0]: https://github.com/kevinpradith/qr.in/releases/tag/v1.0.0

@@ -2,22 +2,24 @@
 
 ## Scope
 
-qr.in is a static page. It has no server, no build step, no network calls at
-runtime and no analytics: the text you type is encoded by JavaScript in your own
-tab and never leaves it. The only data kept is two preferences, the appearance
-and the language, in `localStorage`.
+qr.in is a static page. It has no server, no build step, no request at runtime
+and no analytics: JavaScript in your own tab turns what you type into a code, and
+it never leaves the tab. The browser keeps the appearance, the language and what is
+in the text box, in `localStorage`. It does not keep the fields of a Wi-Fi network
+or a contact.
 
-That makes most of the usual web attack surface absent. What is left, and worth
-reporting:
+Most of what usually goes wrong on the web cannot happen here. What is left, and
+worth reporting:
 
 - Anything that makes the page issue a network request.
 - Anything that injects into the generated SVG or the page itself.
-- A QR code that encodes something other than the text that was typed.
+- A QR code that holds something other than what was typed.
+- A password or a contact field that is kept after all.
 
 ## Reporting
 
 Open a [private security advisory](https://github.com/kevinpradith/qr.in/security/advisories/new),
-or email kevinpradithh@gmail.com. Please do not open a public issue for a
+or write to <kevinpradithh@gmail.com>. Please do not open a public issue for a
 vulnerability.
 
 The advisory is a private thread between you and the maintainer. It stays
@@ -30,4 +32,5 @@ you are waiting on a security response. Do not put the details in it.
 
 ## Supported versions
 
-The latest release is the only supported version.
+Only the current `main` gets fixes. It is what runs at
+<https://qr-in.kevinpradith.my.id/>.

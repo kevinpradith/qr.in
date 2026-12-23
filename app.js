@@ -19,10 +19,9 @@ const radios = (name) => [...document.querySelectorAll(`input[name="${name}"]`)]
 const picked = (name, fallback) => (radios(name).find((i) => i.checked) || { value: fallback }).value
 
 // --- preferences -----------------------------------------------------------
-// Theme and language are the two things the page remembers. Both are already on
-// the root element by the time this file runs, put there by the inline script in
-// the head; what is left here is keeping the controls, the storage and the root
-// element in step when one of them is changed.
+// Theme and language are already on the root element by the time this file runs,
+// put there by the inline script in the head; what is left here is keeping the
+// controls, the storage and the root element in step when one of them is changed.
 
 const store = (key, value) => {
   try {
@@ -131,7 +130,11 @@ const t = (key, ...args) => {
 }
 
 function applyLanguage() {
-  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n)
+  const other = STRINGS[lang() === 'en' ? 'id' : 'en']
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    el.textContent = t(el.dataset.i18n)
+    el.dataset.other = other[el.dataset.i18n] // the stylesheet reserves room for it
+  }
   render()
 }
 
@@ -299,7 +302,7 @@ els.copy.onclick = async () => {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
     els.copy.textContent = t('copied')
   } catch {
-    // Firefox has no image clipboard write, and file:// has no clipboard at all.
+    // Firefox writes images since version 127, and any browser may refuse.
     els.copy.textContent = t('copyFailed')
   }
   setTimeout(() => (els.copy.textContent = t('copy')), 1500)
