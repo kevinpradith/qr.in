@@ -124,8 +124,8 @@ accent colour only for focus and for the main button.
 
 ## Response headers
 
-`vercel.json` turns "nothing leaves this page" from a promise into something the
-browser enforces:
+`vercel.json` sends a policy with the page, so that the browser stands behind most of
+"nothing leaves this page":
 
 ```text
 default-src 'none'; script-src 'self' 'sha256-…'; style-src 'sha256-…';
@@ -135,6 +135,13 @@ img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none
 There is no `connect-src`, so the browser refuses every fetch and WebSocket, to
 the page's own address too. Scripts, styles and images from elsewhere are refused
 as well, and so is an inline script that somebody managed to inject.
+
+Two ways out are left to a script that runs in the page all the same. It can lead the
+tab to another address with the text in it, and it can open a WebRTC connection, for
+which only a [draft of the standard](https://w3c.github.io/webappsec-csp/#directive-webrtc)
+has a directive. Chrome 159 does not know it yet. Both were tried on the hosted page in
+December 2026. So the policy is the second lock. The first is that there is no code from
+elsewhere in here, except `qrcode.js`, and that is a copy in this repository.
 
 The two hashes belong to the inline stylesheet and the inline script. After a
 change to either one the hosted page would lose it while the copy on disk looks
