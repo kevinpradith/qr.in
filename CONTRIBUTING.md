@@ -1,28 +1,35 @@
 # Contributing
 
-Issues and pull requests are welcome. The project is small on purpose, so most
-of this is about keeping it that way.
+Issues and pull requests are welcome. qr.in is small on purpose, so most of this
+is about keeping it that way.
 
-## Before you start
+## What the project will not take on
 
-Read the design notes in the [README](README.md). Spacing and type both come off
-a single ratio, and every colour is a `light-dark()` pair checked against WCAG.
-A one-off number is the thing this repository is trying not to accumulate, so a
-change that introduces one needs a reason in the pull request.
-
-## The constraints
-
-These are the decisions the project is built on, not preferences:
+These are the decisions it is built on:
 
 - **No build step, no framework, no package manager.** The page is opened from
-  disk. If a change needs compiling, it does not belong here. The one
-  `package.json` is in `test/`, for a decoder the page never sees.
-- **No network at runtime.** No CDN, no font fetch, no analytics, no telemetry.
-  The one dependency is vendored for exactly this reason.
-- **`qrcode.js` is not edited.** It is a verbatim copy of the upstream build. To
-  change its behaviour, change how `app.js` calls it.
-- **Accessibility is not optional.** Contrast, focus, target size and the
-  `radiogroup` semantics are load-bearing, and `test.js` checks the first of them.
+  disk. A change that needs compiling does not belong here. The one
+  `package.json` is in `test/`, for a decoder that the page never sees.
+- **No request at runtime.** No CDN, no font, no analytics.
+- **No edits to `qrcode.js`.** It is a copy of the upstream build, byte for byte.
+  To change what it does, change how `app.js` calls it.
+- **No step back in accessibility.** Contrast, focus, the size of what you press
+  and the `radiogroup` semantics all matter. `test.js` checks the contrast.
+
+## Where things are
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The markup, the whole stylesheet, and the script that applies the preferences before the first paint |
+| `app.js` | The content, the drawing, the downloads, and the strings in both languages |
+| `qrcode.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 |
+| `test.js`, `test/` | The tests |
+| `vercel.json`, `.vercelignore` | The response headers of the hosted copy, and which files it holds |
+| `docs/design.md` | Why the page is built the way it is |
+
+Read [the design notes](docs/design.md) before you change the layout or a colour.
+Gaps come off one scale and every colour is a pair that is checked. A change that
+brings in a number of its own says why in the pull request.
 
 ## Checks
 
@@ -30,38 +37,42 @@ These are the decisions the project is built on, not preferences:
 node test.js
 ```
 
-It has to print `ok`. Non-trivial logic gets an assertion in the same file; there
-is no framework to add one to, and there does not need to be.
+This has to print `ok`. New logic gets an assertion in the same file.
 
 ```sh
 npm ci --prefix test
 npm test --prefix test
 ```
 
-This draws codes for text, networks and contacts that fast-check makes up, and
-reads them back with a decoder that shares no code with the page. A change to the
-encoding or to the escaping needs it. A failure prints the smallest content that
-breaks. CI runs both on every push and pull request.
+This makes up texts, networks and contacts, draws their codes and reads them back
+with a decoder that shares no code with the page. Run it when you change what goes
+into a code. When it fails, it prints the smallest content that breaks.
 
-`main` only takes pull requests, the maintainer's included, and both have to pass
-on top of the current `main`. What is merged there goes live.
+If you change the layout, measure it again.
+[The design notes](docs/design.md#fitting-the-window) say how.
 
-If a change touches layout, re-measure rather than assume: the README explains
-how the no-layout-shift claim is checked with a headless browser.
+## How a change reaches `main`
 
-## Commits
+`main` only takes pull requests, also from the maintainer. The checks have to pass
+on top of the current `main`, and what is merged there goes live.
 
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), in
-English, in the imperative:
+Commit messages follow
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), in English
+and in the imperative. The subject says what changed, and the body says why if
+that is not obvious:
 
-    feat: add a WiFi preset
-    fix: round the quiet zone so modules land on whole pixels
-    docs: explain why there are two blues
-
-The subject line says what changed; the body says why, if why is not obvious.
+```text
+feat: add a calendar event
+fix: round the quiet zone so modules land on whole pixels
+docs: explain why there are two blues
+```
 
 ## Adding a language
 
-One block in `STRINGS` in `app.js`, one radio in the language segment in
-`index.html`, and a check that the preference segments still hold their fixed
-widths, or the header will move when the language changes.
+1. Add a block to `STRINGS` in `app.js`. `test.js` compares its keys with the
+   others.
+2. Add a radio button to the language control in `index.html`, and the code to the
+   script in the head, which only accepts `en` and `id`.
+3. Look at `applyLanguage` in `app.js` and at `data-other` in the stylesheet: they
+   reserve room for one other language, not for two.
+4. Check that the preference controls still hold their longest label.
