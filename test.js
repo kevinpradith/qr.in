@@ -101,6 +101,8 @@ const [en, id] = [STRINGS.en, STRINGS.id]
 assert.deepStrictEqual(Object.keys(en).sort(), Object.keys(id).sort())
 assert.ok(translated.every((el) => en[el.dataset.i18n]), 'a data-i18n key has no string')
 assert.ok(translated.every((el) => el.textContent === en[el.dataset.i18n]))
+// The other language is there too, for the stylesheet to reserve room for.
+assert.ok(translated.every((el) => el.dataset.other === id[el.dataset.i18n]))
 
 html.lang = 'id'
 fire(groups.lang[1])
@@ -108,6 +110,7 @@ assert.strictEqual(storage.get('qr.in:lang'), 'id')
 assert.strictEqual(els.meta.textContent, '25x25 modul, 495px, tingkat M')
 assert.strictEqual(els.len.textContent, '19 karakter')
 assert.ok(translated.every((el) => el.textContent === id[el.dataset.i18n]))
+assert.ok(translated.every((el) => el.dataset.other === en[el.dataset.i18n]))
 
 // Theme writes the root attribute and the store; auto removes the attribute
 // again so the page goes back to following the system.
@@ -145,6 +148,10 @@ for (const id of ['themeSeg', 'langSeg']) {
   assert.match(css, new RegExp(`#${id} \\{ grid-auto-columns: var\\(--phi-\\d\\); \\}`),
     `#${id} needs a fixed grid-auto-columns, or the header moves between languages`)
 }
+
+// The sentences are as high as the longer of the two languages makes them.
+assert.match(css, /\.lede::after, \.hint::after \{\s*content: attr\(data-other\);/,
+  'a sentence needs a line more in one language, and everything below it moves')
 
 // The message wraps to two lines below about 700px, and in Indonesian at around
 // 900px, so two lines are reserved. One line let it push the preview down the
